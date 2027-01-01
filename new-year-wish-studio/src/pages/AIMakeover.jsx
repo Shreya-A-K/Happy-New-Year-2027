@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { createMakeoverImage } from "../services/imageProcessor";
+import { checkDeviceCapability } from "../services/deviceCapability";
 import {
   ArrowLeft,
   Upload,
@@ -16,6 +18,8 @@ function AIMakeover() {
   const [preview, setPreview] = useState("");
   const [style, setStyle] = useState("golden");
   const [format, setFormat] = useState("portrait");
+  const [generatedImage, setGeneratedImage] = useState(null);
+  const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -48,7 +52,31 @@ function AIMakeover() {
     }
 
     setPhoto(file);
+    setGeneratedImage(null);
   };
+  const handleGenerate = async () => {
+  if (!photo) return;
+
+  try {
+    setIsProcessing(true);
+    setError("");
+    setGeneratedImage(null);
+
+    console.log("Generate clicked!");
+    console.log("Selected photo:", photo.name);
+    console.log("Selected style:", style);
+
+    const result = await createMakeoverImage(photo, style);
+
+    setGeneratedImage(result);
+    console.log("Makeover generated successfully!");
+  } catch (err) {
+    console.error("MAKEOVER ERROR:", err);
+    setError(err.message || "Unable to process this image.");
+  } finally {
+    setIsProcessing(false);
+  }
+};
 
   const removePhoto = () => {
     setPhoto(null);
@@ -56,11 +84,11 @@ function AIMakeover() {
   };
 
   const styles = [
-    { id: "golden", name: "Golden Celebration", emoji: "✨" },
-    { id: "midnight", name: "Midnight Glam", emoji: "🌙" },
-    { id: "winter", name: "Winter Sparkle", emoji: "❄️" },
-    { id: "festive", name: "Festive Elegance", emoji: "🎉" },
-  ];
+  { id: "golden", name: "Golden Celebration", emoji: "✨" },
+  { id: "midnight", name: "Midnight Glam", emoji: "🌙" },
+  { id: "rose", name: "Rose Elegance", emoji: "🌹" },
+  { id: "emerald", name: "Emerald Celebration", emoji: "🎉" },
+];
 
   return (
     <div className="generator-page">
@@ -152,9 +180,12 @@ function AIMakeover() {
             </div>
           </div>
 
-          <button className="ai-generate-button" disabled={!photo}>
-            <Sparkles size={18} />
-            AI Makeover Coming Next
+          <button
+            className="ai-generate-button"
+            onClick={handleGenerate}
+            disabled={!photo || isProcessing}
+            >
+            {isProcessing ? "Creating makeover..." : "Generate makeover"}
           </button>
 
           <p className="ai-note">
@@ -176,12 +207,21 @@ function AIMakeover() {
               </div>
             )}
 
-            {preview && (
-              <div className="preview-overlay">
-                <Sparkles size={22} />
-                <span>{styles.find((item) => item.id === style)?.name}</span>
-              </div>
+            {generatedImage && (
+            <div className="generated-result">
+                <h3>Your New Year Makeover</h3>
+                <img src={generatedImage} alt="Generated New Year makeover" />
+
+                <a
+                href={generatedImage}
+                download="new-year-makeover.jpg"
+                >
+                Download Image
+                </a>
+            </div>
             )}
+
+            {error && <p className="error-message">{error}</p>}
           </div>
         </section>
       </div>
