@@ -190,6 +190,12 @@ img {
 
 .mode-card .create-button {
   margin-top: auto;
+  color: #aaaeb9;
+  border: 2px solid #d6b06c;
+  border-radius: 5px;
+  padding: 12px 18px;
+  text-align: center;
+  text-decoration: none;
 }
 
 .mode-disclaimer {
