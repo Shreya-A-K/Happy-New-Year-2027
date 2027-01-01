@@ -24,7 +24,6 @@ export const THEMES = {
     titleColor: "#ffe9a8",
     glowColor: "#e8b64c",
     gradeTint: { warm: "#ffdca0", cool: "#3a2a1a" },
-    cartoon: { levels: 7, inkThreshold: 44, inkAlpha: 0.55 },
   },
   midnight: {
     background: "/assets/themes/fireworks-skyline.jpg",
@@ -35,7 +34,6 @@ export const THEMES = {
     titleColor: "#ffd868",
     glowColor: "#ffb300",
     gradeTint: { warm: "#ff9d42", cool: "#2b3a67" },
-    cartoon: { levels: 7, inkThreshold: 46, inkAlpha: 0.5 },
   },
   rose: {
     background: "/assets/themes/rose-confetti.jpg",
@@ -46,7 +44,6 @@ export const THEMES = {
     titleColor: "#ffe3ec",
     glowColor: "#ff6f9c",
     gradeTint: { warm: "#ffb4c9", cool: "#350b29" },
-    cartoon: { levels: 7, inkThreshold: 44, inkAlpha: 0.5 },
   },
   emerald: {
     background: "/assets/themes/neon-midnight.jpg",
@@ -57,7 +54,56 @@ export const THEMES = {
     titleColor: "#eaffef",
     glowColor: "#3ddc97",
     gradeTint: { warm: "#d0c15c", cool: "#041e19" },
-    cartoon: { levels: 7, inkThreshold: 45, inkAlpha: 0.52 },
+  },
+};
+
+export const FONT_OPTIONS = {
+  classic: {
+    label: "Classic Serif",
+    titleFont: "Georgia, 'Times New Roman', serif",
+    subtitleFont: "Georgia, serif",
+    titleSizeRatio: 0.135,
+  },
+  script: {
+    label: "Elegant Script",
+    titleFont: "'Great Vibes', cursive",
+    subtitleFont: "Georgia, serif",
+    titleSizeRatio: 0.145,
+  },
+  playful: {
+    label: "Modern Bold",
+    titleFont: "'Poppins', 'Segoe UI', sans-serif",
+    subtitleFont: "'Poppins', 'Segoe UI', sans-serif",
+    titleSizeRatio: 0.125,
+  },
+  luxury: {
+    label: "Royal Display",
+    titleFont: "'Playfair Display', Georgia, serif",
+    subtitleFont: "'Playfair Display', Georgia, serif",
+    titleSizeRatio: 0.13,
+  },
+};
+
+export const WISH_OPTIONS = {
+  classic: {
+    label: "Happy New Year",
+    year: "2027",
+    message: "HAPPY NEW YEAR",
+  },
+  prosperity: {
+    label: "Joy & Prosperity",
+    year: "2027",
+    message: "WISHING YOU JOY & PROSPERITY",
+  },
+  cheers: {
+    label: "Cheers to New Beginnings",
+    year: "2027",
+    message: "CHEERS TO NEW BEGINNINGS",
+  },
+  sparkle: {
+    label: "Make It Sparkle",
+    year: "2027",
+    message: "MAY YOUR YEAR SHINE BRIGHT",
   },
 };
 
@@ -228,7 +274,14 @@ function bilinearSample(data, width, height, fx, fy) {
   return top + (bottom - top) * ty;
 }
 
-function buildMaskCanvas({ segmentation, cropRect, imageWidth, imageHeight, width, height }) {
+function buildMaskCanvas({
+  segmentation,
+  cropRect,
+  imageWidth,
+  imageHeight,
+  width,
+  height,
+}) {
   const maskCanvas = document.createElement("canvas");
   maskCanvas.width = width;
   maskCanvas.height = height;
@@ -278,9 +331,6 @@ function buildMaskCanvas({ segmentation, cropRect, imageWidth, imageHeight, widt
   return smoothCanvas;
 }
 
-// Local cartoonify pass: softens skin/detail, quantizes tones, and adds
-// subtle ink outlines on a working resolution canvas for speed.
-// Soft editorial / light-illustration pass (no harsh RGB posterization)
 function trimDarkBordersToCanvas(image, threshold = 22) {
   const width = image.naturalWidth || image.width;
   const height = image.naturalHeight || image.height;
@@ -297,7 +347,9 @@ function trimDarkBordersToCanvas(image, threshold = 22) {
     let dark = 0;
     for (let x = 0; x < width; x += 4) {
       const i = (y * width + x) * 4;
-      if (data[i] < threshold && data[i + 1] < threshold && data[i + 2] < threshold) dark++;
+      if (data[i] < threshold && data[i + 1] < threshold && data[i + 2] < threshold) {
+        dark++;
+      }
     }
     return dark / Math.ceil(width / 4) > 0.92;
   };
@@ -306,12 +358,18 @@ function trimDarkBordersToCanvas(image, threshold = 22) {
     let dark = 0;
     for (let y = 0; y < height; y += 4) {
       const i = (y * width + x) * 4;
-      if (data[i] < threshold && data[i + 1] < threshold && data[i + 2] < threshold) dark++;
+      if (data[i] < threshold && data[i + 1] < threshold && data[i + 2] < threshold) {
+        dark++;
+      }
     }
     return dark / Math.ceil(height / 4) > 0.92;
   };
 
-  let top = 0, bottom = height, left = 0, right = width;
+  let top = 0;
+  let bottom = height;
+  let left = 0;
+  let right = width;
+
   while (top < height * 0.25 && isRowDark(top)) top++;
   while (bottom > height * 0.75 && isRowDark(bottom - 1)) bottom--;
   while (left < width * 0.25 && isColDark(left)) left++;
@@ -324,23 +382,25 @@ function trimDarkBordersToCanvas(image, threshold = 22) {
   const trimmed = document.createElement("canvas");
   trimmed.width = right - left;
   trimmed.height = bottom - top;
-  trimmed.getContext("2d").drawImage(
-    canvas,
-    left,
-    top,
-    trimmed.width,
-    trimmed.height,
-    0,
-    0,
-    trimmed.width,
-    trimmed.height
-  );
+  trimmed
+    .getContext("2d")
+    .drawImage(
+      canvas,
+      left,
+      top,
+      trimmed.width,
+      trimmed.height,
+      0,
+      0,
+      trimmed.width,
+      trimmed.height
+    );
 
   return { canvas: trimmed, width: trimmed.width, height: trimmed.height };
 }
 
-// Matches the clean, glowing photo-card look from image_7328bf.jpg (no posterization bands)
-function stylizePortraitCanvas(sourceCanvas) {
+// Clean, glowing photo-card look without harsh posterization bands
+function stylizePortraitCanvas(sourceCanvas, bloomAlpha = 0.14) {
   const out = document.createElement("canvas");
   out.width = sourceCanvas.width;
   out.height = sourceCanvas.height;
@@ -358,7 +418,7 @@ function stylizePortraitCanvas(sourceCanvas) {
 
   ctx.save();
   ctx.globalCompositeOperation = "screen";
-  ctx.globalAlpha = 0.14;
+  ctx.globalAlpha = bloomAlpha;
   ctx.drawImage(bloom, 0, 0, out.width, out.height);
   ctx.restore();
 
@@ -424,7 +484,6 @@ function drawConfettiLayer(ctx, width, height, accents, rand, count, alphaScale 
     ctx.globalAlpha = (0.35 + rand() * 0.5) * alphaScale;
 
     if (kind === 0) {
-      // 4-point sparkle
       const r = width * (0.006 + rand() * 0.012);
       ctx.fillStyle = "#fff8dc";
       ctx.beginPath();
@@ -435,7 +494,6 @@ function drawConfettiLayer(ctx, width, height, accents, rand, count, alphaScale 
       ctx.quadraticCurveTo(x, y, x, y - r * 1.8);
       ctx.fill();
     } else if (kind === 1) {
-      // Confetti ribbon
       const w = width * (0.008 + rand() * 0.014);
       const h = w * 0.35;
       ctx.save();
@@ -445,7 +503,6 @@ function drawConfettiLayer(ctx, width, height, accents, rand, count, alphaScale 
       ctx.fillRect(-w / 2, -h / 2, w, h);
       ctx.restore();
     } else {
-      // Soft bokeh dot
       const r = 2 + rand() * (width * 0.01);
       ctx.beginPath();
       ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -456,8 +513,7 @@ function drawConfettiLayer(ctx, width, height, accents, rand, count, alphaScale 
   ctx.restore();
 }
 
-
-function applyColorGrade(ctx, width, height, theme) {
+function applyColorGrade(ctx, width, height, theme, alpha = 0.16) {
   if (!theme?.gradeTint) return;
 
   const gradient = ctx.createLinearGradient(0, 0, 0, height);
@@ -466,13 +522,19 @@ function applyColorGrade(ctx, width, height, theme) {
 
   ctx.save();
   ctx.globalCompositeOperation = "soft-light";
-  ctx.globalAlpha = 0.28;
+  ctx.globalAlpha = alpha;
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, width, height);
   ctx.restore();
 }
 
-function drawMetallicTitle(ctx, text, x, y, { font, top, mid, bot, glowColor, sizeRatio, canvasWidth }) {
+function drawMetallicTitle(
+  ctx,
+  text,
+  x,
+  y,
+  { font, top, mid, bot, glowColor, sizeRatio, canvasWidth }
+) {
   ctx.save();
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -495,38 +557,49 @@ function drawMetallicTitle(ctx, text, x, y, { font, top, mid, bot, glowColor, si
   ctx.restore();
 }
 
-function addNewYearDecorations(ctx, width, height, styleId, rand) {
+function addNewYearDecorations(
+  ctx,
+  width,
+  height,
+  styleId,
+  rand,
+  fontId = "classic",
+  wishId = "classic"
+) {
   const theme = THEMES[styleId] || THEMES.golden;
   const accents = STYLE_ACCENTS[styleId] || STYLE_ACCENTS.golden;
+  const fontOpt = FONT_OPTIONS[fontId] || FONT_OPTIONS.classic;
+  const wishOpt = WISH_OPTIONS[wishId] || WISH_OPTIONS.classic;
 
   ctx.save();
 
-  // Gentle top fade so gold typography reads cleanly without a hard box
   const topFade = ctx.createLinearGradient(0, 0, 0, height * 0.26);
   topFade.addColorStop(0, "rgba(0, 0, 0, 0.34)");
   topFade.addColorStop(1, "rgba(0, 0, 0, 0)");
   ctx.fillStyle = topFade;
   ctx.fillRect(0, 0, width, height * 0.26);
 
-  drawMetallicTitle(ctx, "2027", width / 2, height * 0.115, {
-    font: theme.titleFont,
+  drawMetallicTitle(ctx, wishOpt.year, width / 2, height * 0.115, {
+    font: fontOpt.titleFont,
     top: theme.titleTop,
     mid: theme.titleMid,
     bot: theme.titleBot,
     glowColor: theme.glowColor,
-    sizeRatio: 0.135,
+    sizeRatio: fontOpt.titleSizeRatio,
     canvasWidth: width,
   });
 
+  const msgSizeRatio = wishOpt.message.length > 20 ? 0.026 : 0.034;
+
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = `600 ${Math.round(width * 0.034)}px Georgia, serif`;
+  ctx.font = `600 ${Math.round(width * msgSizeRatio)}px ${fontOpt.subtitleFont}`;
   ctx.shadowColor = theme.glowColor;
   ctx.shadowBlur = width * 0.018;
   ctx.fillStyle = theme.titleColor;
-  ctx.fillText("HAPPY NEW YEAR", width / 2, height * 0.185);
+  ctx.fillText(wishOpt.message, width / 2, height * 0.185);
 
-  // Thin ornamental divider (no outer square border or corner dots)
+  // Ornamental divider (no outer square border or corner dots)
   const lineW = width * 0.24;
   const lineY = height * 0.222;
   ctx.shadowBlur = 0;
@@ -546,29 +619,49 @@ function addNewYearDecorations(ctx, width, height, styleId, rand) {
   ctx.restore();
 }
 
-export async function createMakeoverImage(photo, styleId, format = "portrait") {
+export async function createMakeoverImage(
+  photo,
+  styleId,
+  format = "portrait",
+  fontId = "classic",
+  wishId = "classic"
+) {
+  if (typeof document !== "undefined" && document.fonts?.ready) {
+    await document.fonts.ready;
+  }
+
   const theme = THEMES[styleId] || THEMES.golden;
   const { width, height } = getTargetSize(format);
-  const seed = hashSeed(`${photo?.name || ""}:${photo?.size || 0}:${styleId}:${format}`);
+  const seed = hashSeed(
+    `${photo?.name || ""}:${photo?.size || 0}:${styleId}:${format}:${fontId}:${wishId}`
+  );
   const rand = mulberry32(seed);
 
   const rawImage = await loadImage(photo);
-const image = trimDarkBorders(rawImage);
-const sourceWidth = image.width;
-const sourceHeight = image.height;
+  const {
+    canvas: trimmedSource,
+    width: srcW,
+    height: srcH,
+  } = trimDarkBordersToCanvas(rawImage);
 
-const segmentation = await segmentPerson(image);
+  // If segmentPerson expects an HTMLImageElement and throws on canvas, fall back to rawImage
+  let segmentation;
+  try {
+    segmentation = await segmentPerson(trimmedSource);
+  } catch {
+    segmentation = await segmentPerson(rawImage);
+  }
 
-const subjectBounds = findSubjectBounds(segmentation);
-const cropRect = computeCropRect({
-  imageWidth: sourceWidth,
-  imageHeight: sourceHeight,
-  subjectBounds,
-  maskWidth: segmentation.width,
-  maskHeight: segmentation.height,
-  targetWidth: width,
-  targetHeight: height,
-});
+  const subjectBounds = findSubjectBounds(segmentation);
+  const cropRect = computeCropRect({
+    imageWidth: srcW,
+    imageHeight: srcH,
+    subjectBounds,
+    maskWidth: segmentation.width,
+    maskHeight: segmentation.height,
+    targetWidth: width,
+    targetHeight: height,
+  });
 
   const sourceCanvas = document.createElement("canvas");
   sourceCanvas.width = width;
@@ -576,7 +669,7 @@ const cropRect = computeCropRect({
   sourceCanvas
     .getContext("2d")
     .drawImage(
-      image,
+      trimmedSource,
       cropRect.x,
       cropRect.y,
       cropRect.width,
@@ -587,14 +680,13 @@ const cropRect = computeCropRect({
       height
     );
 
-  // Cartoonify the cropped person before masking so edges stay clean
-  const cartoonForeground = stylizePortraitCanvas(sourceCanvas, theme.cartoon);
+  const styledForeground = stylizePortraitCanvas(sourceCanvas, 0.14);
 
   const maskCanvas = buildMaskCanvas({
     segmentation,
     cropRect,
-    imageWidth: sourceWidth,
-    imageHeight: sourceHeight,
+    imageWidth: srcW,
+    imageHeight: srcH,
     width,
     height,
   });
@@ -604,8 +696,8 @@ const cropRect = computeCropRect({
   foregroundCanvas.height = height;
   const foregroundCtx = foregroundCanvas.getContext("2d");
 
-  foregroundCtx.drawImage(cartoonForeground, 0, 0);
-  applyColorGrade(foregroundCtx, width, height, theme);
+  foregroundCtx.drawImage(styledForeground, 0, 0);
+  applyColorGrade(foregroundCtx, width, height, theme, 0.14);
   foregroundCtx.globalCompositeOperation = "destination-in";
   foregroundCtx.drawImage(maskCanvas, 0, 0);
 
@@ -624,13 +716,9 @@ const cropRect = computeCropRect({
     const bgCtx = bgCanvas.getContext("2d");
     drawPhotoBackground(bgCtx, bgImage, width, height);
 
-    const stylizedBg = stylizePortraitCanvas(bgCanvas, {
-      levels: 6,
-      inkThreshold: 65,
-      inkAlpha: 0.25,
-    });
+    const stylizedBg = stylizePortraitCanvas(bgCanvas, 0.18);
     ctx.drawImage(stylizedBg, 0, 0);
-    applyColorGrade(ctx, width, height, theme);
+    applyColorGrade(ctx, width, height, theme, 0.22);
   } else {
     drawProceduralBackground(ctx, width, height, styleId, rand);
   }
@@ -638,11 +726,11 @@ const cropRect = computeCropRect({
   // Background confetti behind subject
   drawConfettiLayer(ctx, width, height, accents, rand, 28, 0.55);
 
-  // Cartoonified subject
+  // Foreground subject
   ctx.drawImage(foregroundCanvas, 0, 0);
 
   // Foreground title + confetti
-  addNewYearDecorations(ctx, width, height, styleId, rand);
+  addNewYearDecorations(ctx, width, height, styleId, rand, fontId, wishId);
 
   return new Promise((resolve, reject) => {
     outputCanvas.toBlob(
