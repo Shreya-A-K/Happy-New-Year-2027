@@ -120,7 +120,6 @@ const FORMAT_RATIOS = {
 
 const MAX_LONG_SIDE = 1600;
 
-// Deterministic PRNG so re-generating with the same inputs doesn't jump wildly
 function mulberry32(seed) {
   let a = seed >>> 0;
   return function () {
@@ -404,7 +403,6 @@ function trimDarkBordersToCanvas(image, threshold = 22) {
   return { canvas: trimmed, width: trimmed.width, height: trimmed.height };
 }
 
-// Clean, glowing photo-card look without harsh posterization bands
 function stylizePortraitCanvas(sourceCanvas, bloomAlpha = 0.14) {
   const out = document.createElement("canvas");
   out.width = sourceCanvas.width;
@@ -574,6 +572,26 @@ function resolveWish(wishId = "classic", customWish = "") {
   return base;
 }
 
+function wrapCanvasText(ctx, text, maxWidth) {
+  const words = String(text || "").trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+
+  const lines = [];
+  let current = "";
+
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (ctx.measureText(candidate).width <= maxWidth) {
+      current = candidate;
+    } else {
+      if (current) lines.push(current);
+      current = word;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
 function addNewYearDecorations(
   ctx,
   width,
@@ -591,11 +609,11 @@ function addNewYearDecorations(
 
   ctx.save();
 
-  const topFade = ctx.createLinearGradient(0, 0, 0, height * 0.26);
-  topFade.addColorStop(0, "rgba(0, 0, 0, 0.34)");
+  const topFade = ctx.createLinearGradient(0, 0, 0, height * 0.3);
+  topFade.addColorStop(0, "rgba(0, 0, 0, 0.38)");
   topFade.addColorStop(1, "rgba(0, 0, 0, 0)");
   ctx.fillStyle = topFade;
-  ctx.fillRect(0, 0, width, height * 0.26);
+  ctx.fillRect(0, 0, width, height * 0.3);
 
   drawMetallicTitle(ctx, wishOpt.year, width / 2, height * 0.115, {
     font: fontOpt.titleFont,
@@ -607,20 +625,38 @@ function addNewYearDecorations(
     canvasWidth: width,
   });
 
+  const maxWidth = width * 0.88;
   const len = wishOpt.message.length;
-  const msgSizeRatio = len > 34 ? 0.021 : len > 20 ? 0.026 : 0.034;
+
+  let msgSizeRatio = len > 34 ? 0.032 : len > 20 ? 0.038 : 0.048;
+  const initialLines = wrapCanvasText(ctx, wishOpt.message, maxWidth);
+  if (initialLines.length > 1) msgSizeRatio *= 0.85;
+
+  let msgSize = Math.round(width * msgSizeRatio);
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = `600 ${Math.round(width * msgSizeRatio)}px ${fontOpt.subtitleFont}`;
   ctx.shadowColor = theme.glowColor;
   ctx.shadowBlur = width * 0.018;
   ctx.fillStyle = theme.titleColor;
-  ctx.fillText(wishOpt.message, width / 2, height * 0.185);
 
-  // Ornamental divider (no outer square border or corner dots)
+  let wrappedLines = [];
+  while (msgSize >= Math.round(width * 0.024)) {
+    ctx.font = `600 ${msgSize}px ${fontOpt.subtitleFont}`;
+    wrappedLines = wrapCanvasText(ctx, wishOpt.message, maxWidth);
+    if (wrappedLines.length <= 2) break;
+    msgSize -= 2;
+  }
+
+  const lineHeight = msgSize * 1.25;
+  const baseY = height * 0.185;
+
+  wrappedLines.forEach((line, i) => {
+    ctx.fillText(line, width / 2, baseY + i * lineHeight);
+  });
+
   const lineW = width * 0.24;
-  const lineY = height * 0.222;
+  const lineY = baseY + wrappedLines.length * lineHeight + height * 0.012;
   ctx.shadowBlur = 0;
   ctx.strokeStyle = theme.titleColor;
   ctx.globalAlpha = 0.7;
@@ -632,7 +668,6 @@ function addNewYearDecorations(
   ctx.lineTo(width / 2 + lineW, lineY);
   ctx.stroke();
 
-  // Foreground confetti & sparkles overlapping edges
   drawConfettiLayer(ctx, width, height, accents, rand, 36, 0.85);
 
   ctx.restore();
@@ -666,7 +701,6 @@ export async function createMakeoverImage(
     height: srcH,
   } = trimDarkBordersToCanvas(rawImage);
 
-  // Keep segmentation source and crop/mask dimensions strictly paired
   let segmentation;
   let segSource = trimmedSource;
   let segW = srcW;
@@ -752,13 +786,8 @@ export async function createMakeoverImage(
     drawProceduralBackground(ctx, width, height, styleId, rand);
   }
 
-  // Background confetti behind subject
   drawConfettiLayer(ctx, width, height, accents, rand, 28, 0.55);
-
-  // Foreground subject
   ctx.drawImage(foregroundCanvas, 0, 0);
-
-  // Foreground title + confetti
   addNewYearDecorations(
     ctx,
     width,
