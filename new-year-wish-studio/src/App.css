@@ -580,6 +580,137 @@ footer {
 }
 
 /* =========================================
+   GREETING CARD - VERTICAL FORMATS
+========================================= */
+
+/* WhatsApp Status - 9:16 */
+.greeting-card.status {
+  gap: 24px;
+  padding: 45px 35px;
+}
+
+.greeting-card.status h2 {
+  font-size: 42px;
+  line-height: 1.2;
+}
+
+.greeting-card.status h3 {
+  font-size: 24px;
+  margin: 5px 0;
+}
+
+.greeting-card.status .greeting-message {
+  font-size: 20px;
+  line-height: 1.8;
+  max-width: 320px;
+}
+
+.greeting-card.status .greeting-year {
+  font-size: 52px;
+}
+
+/* Instagram Portrait - 4:5 */
+.greeting-card.portrait {
+  gap: 15px;
+  padding: 35px;
+}
+
+.greeting-card.portrait h2 {
+  font-size: 40px;
+  line-height: 1.2;
+}
+
+.greeting-card.portrait h3 {
+  font-size: 22px;
+  margin: 5px 0;
+}
+
+.greeting-card.portrait .greeting-message {
+  font-size: 17px;
+  line-height: 1.7;
+}
+
+.greeting-card.portrait .greeting-year {
+  font-size: 45px;
+}
+
+/* =========================================
+   VERTICAL FORMATS - MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+
+  .greeting-card.status {
+    gap: 12px;
+    padding: 22px 18px;
+  }
+
+  .greeting-card.status h2 {
+    font-size: clamp(22px, 6vw, 30px);
+  }
+
+  .greeting-card.status h3 {
+    font-size: 18px;
+    margin: 0;
+  }
+
+  .greeting-card.status .greeting-eyebrow {
+    font-size: 9px;
+    letter-spacing: 2px;
+  }
+
+  .greeting-card.status .greeting-message {
+    font-size: 14px;
+    line-height: 1.5;
+    max-width: 100%;
+  }
+
+  .greeting-card.status .greeting-sender {
+    font-size: 12px;
+    margin-top: 3px;
+  }
+
+  .greeting-card.status .greeting-year {
+    font-size: 34px;
+    letter-spacing: 5px;
+  }
+
+  .greeting-card.portrait {
+    gap: 10px;
+    padding: 20px;
+  }
+
+  .greeting-card.portrait h2 {
+    font-size: clamp(23px, 6vw, 32px);
+  }
+
+  .greeting-card.portrait h3 {
+    font-size: 18px;
+    margin: 0;
+  }
+
+  .greeting-card.portrait .greeting-eyebrow {
+    font-size: 9px;
+    letter-spacing: 2px;
+  }
+
+  .greeting-card.portrait .greeting-message {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .greeting-card.portrait .greeting-sender {
+    font-size: 12px;
+    margin-top: 3px;
+  }
+
+  .greeting-card.portrait .greeting-year {
+    font-size: 34px;
+    letter-spacing: 5px;
+  }
+}
+
+/* =========================================
    AI MAKEOVER
 ========================================= */
 
