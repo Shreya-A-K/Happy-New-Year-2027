@@ -48,22 +48,19 @@ function GreetingCreator() {
             pixelRatio: 1,
             backgroundColor: "#080d1b",
 
-            width: selectedFormat.width,
-            height: selectedFormat.height,
+            // Keep the original preview layout
+            width: 460,
+            height: selectedFormat.previewHeight,
+
+            // Scale the exported image without changing the layout
+            canvasWidth: selectedFormat.width,
+            canvasHeight: selectedFormat.height,
 
             style: {
-                width: `${selectedFormat.width}px`,
-                height: `${selectedFormat.height}px`,
+                width: "460px",
+                height: `${selectedFormat.previewHeight}px`,
                 maxWidth: "none",
-                minWidth: `${selectedFormat.width}px`,
-                minHeight: `${selectedFormat.height}px`,
                 margin: "0",
-                padding:
-                format === "square"
-                    ? "56px"
-                    : format === "status"
-                    ? "90px"
-                    : "70px",
                 aspectRatio: "auto",
                 boxSizing: "border-box",
                 flexShrink: "0",
@@ -74,6 +71,7 @@ function GreetingCreator() {
             link.download = `new-year-greeting-${format}.png`;
             link.href = dataUrl;
             link.click();
+
         } catch (error) {
             console.error("Greeting download failed:", error);
             alert("Unable to download greeting.");
