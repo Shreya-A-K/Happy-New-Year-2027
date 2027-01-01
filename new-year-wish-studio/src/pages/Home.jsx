@@ -6,6 +6,8 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
+import { Link } from "react-router-dom";
+
 import "../App.css";
 
 function App() {
@@ -73,9 +75,9 @@ function App() {
                 festive portrait with AI-generated styling.
               </p>
 
-              <button className="mode-btn">
-                Create my poster →
-              </button>
+              <Link to="/ai-makeover" className="create-button">
+                Create Your Poster
+                </Link>
             </article>
 
             <article className="mode-card">
@@ -94,9 +96,9 @@ function App() {
                 people who make your life special.
               </p>
 
-              <button className="mode-btn">
-                Create a greeting →
-              </button>
+              <Link to="/greeting-creator" className="create-button">
+                Create Your Greeting
+               </Link>
             </article>
           </div>
         </section>

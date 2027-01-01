@@ -219,3 +219,228 @@ footer {
     flex-wrap: wrap;
   }
 }
+
+.generator-page {
+  min-height: 100vh;
+  padding: 40px 8%;
+  background: #080d1b;
+  color: #fff;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #d6b56d;
+  text-decoration: none;
+  margin-bottom: 60px;
+}
+
+.generator-content {
+  max-width: 700px;
+  margin: 50px auto;
+  text-align: center;
+}
+
+.generator-content h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 42px;
+  margin: 20px 0;
+}
+
+.generator-content p {
+  color: #b9bdc9;
+  line-height: 1.7;
+}
+
+.coming-soon {
+  margin-top: 40px;
+  padding: 40px;
+  border: 1px solid rgba(214, 181, 109, 0.35);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.create-button {
+  display: inline-block;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+
+.greeting-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  max-width: 1200px;
+  margin: 30px auto;
+  align-items: start;
+}
+
+.greeting-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.greeting-editor h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 38px;
+}
+
+.greeting-editor label {
+  color: #d6b56d;
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+.greeting-editor input,
+.greeting-editor textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #444b5c;
+  border-radius: 8px;
+  background: #111a2c;
+  color: white;
+  font: inherit;
+  resize: vertical;
+}
+
+.template-options {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.template-options button,
+.download-button {
+  padding: 12px 18px;
+  border: 1px solid #d6b56d;
+  border-radius: 8px;
+  background: transparent;
+  color: #d6b56d;
+  cursor: pointer;
+  font: inherit;
+}
+
+.template-options button.selected,
+.download-button {
+  background: #d6b56d;
+  color: #080d1b;
+}
+
+.download-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  font-weight: 700;
+}
+
+.preview-section h2 {
+  margin-bottom: 20px;
+}
+
+.greeting-card {
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  max-width: 460px;
+  margin: auto;
+  padding: 35px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 5px double rgba(255, 255, 255, 0.5);
+  border-radius: 12px;
+  gap: 15px;
+  overflow-wrap: anywhere;
+}
+
+.greeting-card.gold {
+  background: linear-gradient(145deg, #171321, #654c24);
+  color: #ffe6a3;
+}
+
+.greeting-card.midnight {
+  background: linear-gradient(145deg, #080d1b, #172e58);
+  color: #d7e7ff;
+}
+
+.greeting-card.rose {
+  background: linear-gradient(145deg, #421d35, #a64c70);
+  color: #ffe0ec;
+}
+
+.greeting-eyebrow {
+  letter-spacing: 4px;
+  font-size: 11px;
+}
+
+.greeting-card h2 {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(27px, 4vw, 42px);
+  margin: 0;
+}
+
+.greeting-card h3 {
+  font-size: 22px;
+}
+
+.greeting-divider {
+  width: 65%;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.6;
+}
+
+.greeting-message {
+  line-height: 1.7;
+  max-width: 300px;
+}
+
+.greeting-sender {
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.greeting-year {
+  font-family: "Playfair Display", serif;
+  font-size: 45px;
+  font-weight: bold;
+  letter-spacing: 8px;
+}
+
+@media (max-width: 800px) {
+  .greeting-layout {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .greeting-card {
+    max-width: 400px;
+  }
+}
+
+.greeting-card.emerald {
+  background: linear-gradient(145deg, #092b25, #26745c);
+  color: #d9ffe9;
+}
+
+.greeting-card.lavender {
+  background: linear-gradient(145deg, #271c45, #8064ad);
+  color: #f1e6ff;
+}
+.greeting-card.font-playfair {
+  font-family: "Playfair Display", serif;
+}
+
+.greeting-card.font-sans {
+  font-family: "DM Sans", sans-serif;
+}
+
+.greeting-card.font-serif {
+  font-family: Georgia, serif;
+}
