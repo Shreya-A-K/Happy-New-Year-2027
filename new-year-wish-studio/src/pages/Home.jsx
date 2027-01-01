@@ -1,4 +1,3 @@
-
 import {
   Sparkles,
   ImagePlus,
@@ -10,7 +9,7 @@ import { Link } from "react-router-dom";
 
 import "../App.css";
 
-function App() {
+function Home() {
   return (
     <div className="app">
       <nav className="navbar">
@@ -77,7 +76,7 @@ function App() {
 
               <Link to="/ai-makeover" className="create-button">
                 Create Your Poster
-                </Link>
+              </Link>
             </article>
 
             <article className="mode-card">
@@ -98,8 +97,9 @@ function App() {
 
               <Link to="/greeting-creator" className="create-button">
                 Create Your Greeting
-               </Link>
+              </Link>
             </article>
+
           </div>
         </section>
 
@@ -109,9 +109,9 @@ function App() {
           <h2>Your photos stay yours.</h2>
 
           <p>
-            Our AI makeover experience is designed around
-            on-device photo processing. Your photographs
-            are not collected or stored by us.
+            AI Makeover Poster and Personalised Greetings run on-device in
+            your browser. Character Studio uploads only for generation and
+            permanently deletes source photos within 10 minutes.
           </p>
         </section>
       </main>
@@ -124,4 +124,4 @@ function App() {
   );
 }
 
-export default App;
+export default Home;

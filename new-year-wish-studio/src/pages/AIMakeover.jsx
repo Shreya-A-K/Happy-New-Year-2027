@@ -1,7 +1,10 @@
-
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { createMakeoverImage } from "../services/imageProcessor";
+import {
+  createMakeoverImage,
+  FONT_OPTIONS,
+  WISH_OPTIONS,
+} from "../services/imageProcessor";
 import { checkDeviceCapability } from "../services/deviceCapability";
 import {
   ArrowLeft,
@@ -12,10 +15,14 @@ import {
 } from "lucide-react";
 import "../App.css";
 
-function AIMakeover() {
+function AIMakeover({ initialMode = "photo" }) {
+    const [mode, setMode] = useState(initialMode);
   const [photo, setPhoto] = useState(null);
   const [style, setStyle] = useState("golden");
   const [format, setFormat] = useState("portrait");
+  const [font, setFont] = useState("classic");
+  const [wish, setWish] = useState("classic");
+  const [customWish, setCustomWish] = useState("");
   const [generatedImage, setGeneratedImage] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState("");
@@ -28,6 +35,9 @@ function AIMakeover() {
 
   // Detect device capability
   useEffect(() => {
+    setMode(initialMode);
+    setGeneratedImage(null);
+    setError("");
     let active = true;
 
     const detectDevice = async () => {
@@ -56,10 +66,11 @@ function AIMakeover() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialMode]);
 
-  // Release generated image URL when component unmounts
+  // Release generated image URL when changed or unmounted
   useEffect(() => {
+
     return () => {
       if (generatedImage) {
         URL.revokeObjectURL(generatedImage);
@@ -67,8 +78,11 @@ function AIMakeover() {
     };
   }, [generatedImage]);
 
-  // Release uploaded image URL when component unmounts
-  const preview = photo ? URL.createObjectURL(photo) : "";
+  // Memoize uploaded preview URL so style/font/wish clicks don't recreate it
+  const preview = useMemo(() => {
+    if (!photo) return "";
+    return URL.createObjectURL(photo);
+  }, [photo]);
 
   useEffect(() => {
     return () => {
@@ -108,6 +122,11 @@ function AIMakeover() {
   const handleGenerate = async () => {
     if (!photo || isProcessing) return;
 
+    if (wish === "custom" && !customWish.trim()) {
+      setError("Please enter a custom New Year wish.");
+      return;
+    }
+
     try {
       setIsProcessing(true);
       setError("");
@@ -116,7 +135,10 @@ function AIMakeover() {
       const result = await createMakeoverImage(
         photo,
         style,
-        format
+        format,
+        font,
+        wish,
+        customWish
       );
 
       setGeneratedImage(result);
@@ -150,6 +172,19 @@ function AIMakeover() {
     setFormat(newFormat);
     clearGeneratedImage();
   };
+
+  const changeFont = (newFont) => {
+    setFont(newFont);
+    clearGeneratedImage();
+  };
+
+  const changeWish = (newWish) => {
+    setWish(newWish);
+    setError("");
+    clearGeneratedImage();
+  };
+
+  const isCustomWishMissing = wish === "custom" && !customWish.trim();
 
   return (
     <div className="generator-page">
@@ -251,10 +286,63 @@ function AIMakeover() {
             </div>
           </div>
 
+          <div className="ai-section">
+            <h2>04. Font Style</h2>
+
+            <div className="ai-style-options">
+              {Object.entries(FONT_OPTIONS).map(([id, item]) => (
+                <button
+                  key={id}
+                  className={font === id ? "selected" : ""}
+                  onClick={() => changeFont(id)}
+                  disabled={isProcessing}
+                  style={{ fontFamily: item.titleFont }}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="ai-section">
+            <h2>05. New Year Wish</h2>
+
+            <div className="ai-style-options">
+              {Object.entries(WISH_OPTIONS).map(([id, item]) => (
+                <button
+                  key={id}
+                  className={wish === id ? "selected" : ""}
+                  onClick={() => changeWish(id)}
+                  disabled={isProcessing}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            {wish === "custom" && (
+              <div className="ai-custom-wish">
+                <input
+                  type="text"
+                  maxLength={48}
+                  placeholder="Type your custom New Year wish..."
+                  value={customWish}
+                  onChange={(e) => {
+                    setCustomWish(e.target.value);
+                    setError("");
+                    clearGeneratedImage();
+                  }}
+                  disabled={isProcessing}
+                />
+                <span>{customWish.length}/48</span>
+              </div>
+            )}
+          </div>
+
           <button
             className="ai-generate-button"
             onClick={handleGenerate}
-            disabled={!photo || isProcessing}
+            disabled={!photo || isProcessing || isCustomWishMissing}
           >
             {isProcessing
               ? "Creating makeover..."

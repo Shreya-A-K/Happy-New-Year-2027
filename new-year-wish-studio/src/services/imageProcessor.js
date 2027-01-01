@@ -105,6 +105,11 @@ export const WISH_OPTIONS = {
     year: "2027",
     message: "MAY YOUR YEAR SHINE BRIGHT",
   },
+  custom: {
+    label: "Custom Wish",
+    year: "2027",
+    message: "",
+  },
 };
 
 const FORMAT_RATIOS = {
@@ -557,6 +562,18 @@ function drawMetallicTitle(
   ctx.restore();
 }
 
+function resolveWish(wishId = "classic", customWish = "") {
+  const base = WISH_OPTIONS[wishId] || WISH_OPTIONS.classic;
+  if (wishId === "custom") {
+    const cleaned = String(customWish || "").trim().toUpperCase();
+    return {
+      year: base.year,
+      message: cleaned || "HAPPY NEW YEAR",
+    };
+  }
+  return base;
+}
+
 function addNewYearDecorations(
   ctx,
   width,
@@ -564,12 +581,13 @@ function addNewYearDecorations(
   styleId,
   rand,
   fontId = "classic",
-  wishId = "classic"
+  wishId = "classic",
+  customWish = ""
 ) {
   const theme = THEMES[styleId] || THEMES.golden;
   const accents = STYLE_ACCENTS[styleId] || STYLE_ACCENTS.golden;
   const fontOpt = FONT_OPTIONS[fontId] || FONT_OPTIONS.classic;
-  const wishOpt = WISH_OPTIONS[wishId] || WISH_OPTIONS.classic;
+  const wishOpt = resolveWish(wishId, customWish);
 
   ctx.save();
 
@@ -589,7 +607,8 @@ function addNewYearDecorations(
     canvasWidth: width,
   });
 
-  const msgSizeRatio = wishOpt.message.length > 20 ? 0.026 : 0.034;
+  const len = wishOpt.message.length;
+  const msgSizeRatio = len > 34 ? 0.021 : len > 20 ? 0.026 : 0.034;
 
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -624,7 +643,8 @@ export async function createMakeoverImage(
   styleId,
   format = "portrait",
   fontId = "classic",
-  wishId = "classic"
+  wishId = "classic",
+  customWish = ""
 ) {
   if (typeof document !== "undefined" && document.fonts?.ready) {
     await document.fonts.ready;
@@ -633,29 +653,38 @@ export async function createMakeoverImage(
   const theme = THEMES[styleId] || THEMES.golden;
   const { width, height } = getTargetSize(format);
   const seed = hashSeed(
-    `${photo?.name || ""}:${photo?.size || 0}:${styleId}:${format}:${fontId}:${wishId}`
+    `${photo?.name || ""}:${photo?.size || 0}:${styleId}:${format}:${fontId}:${wishId}:${customWish}`
   );
   const rand = mulberry32(seed);
 
   const rawImage = await loadImage(photo);
+  const rawW = rawImage.naturalWidth || rawImage.width;
+  const rawH = rawImage.naturalHeight || rawImage.height;
   const {
     canvas: trimmedSource,
     width: srcW,
     height: srcH,
   } = trimDarkBordersToCanvas(rawImage);
 
-  // If segmentPerson expects an HTMLImageElement and throws on canvas, fall back to rawImage
+  // Keep segmentation source and crop/mask dimensions strictly paired
   let segmentation;
+  let segSource = trimmedSource;
+  let segW = srcW;
+  let segH = srcH;
+
   try {
     segmentation = await segmentPerson(trimmedSource);
   } catch {
     segmentation = await segmentPerson(rawImage);
+    segSource = rawImage;
+    segW = rawW;
+    segH = rawH;
   }
 
   const subjectBounds = findSubjectBounds(segmentation);
   const cropRect = computeCropRect({
-    imageWidth: srcW,
-    imageHeight: srcH,
+    imageWidth: segW,
+    imageHeight: segH,
     subjectBounds,
     maskWidth: segmentation.width,
     maskHeight: segmentation.height,
@@ -669,7 +698,7 @@ export async function createMakeoverImage(
   sourceCanvas
     .getContext("2d")
     .drawImage(
-      trimmedSource,
+      segSource,
       cropRect.x,
       cropRect.y,
       cropRect.width,
@@ -685,8 +714,8 @@ export async function createMakeoverImage(
   const maskCanvas = buildMaskCanvas({
     segmentation,
     cropRect,
-    imageWidth: srcW,
-    imageHeight: srcH,
+    imageWidth: segW,
+    imageHeight: segH,
     width,
     height,
   });
@@ -730,7 +759,16 @@ export async function createMakeoverImage(
   ctx.drawImage(foregroundCanvas, 0, 0);
 
   // Foreground title + confetti
-  addNewYearDecorations(ctx, width, height, styleId, rand, fontId, wishId);
+  addNewYearDecorations(
+    ctx,
+    width,
+    height,
+    styleId,
+    rand,
+    fontId,
+    wishId,
+    customWish
+  );
 
   return new Promise((resolve, reject) => {
     outputCanvas.toBlob(

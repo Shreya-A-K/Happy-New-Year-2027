@@ -124,11 +124,37 @@
   border-radius: 12px;
   padding: 38px;
   transition: transform 0.25s, border-color 0.25s;
+  display: flex;
+  flex-direction: column;
 }
 
 .mode-card:hover {
   transform: translateY(-6px);
   border-color: #d6b06c;
+}
+
+.mode-card .create-button {
+  margin-top: auto;
+}
+
+.mode-disclaimer {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #e8d8b0;
+  background: rgba(232, 182, 76, 0.08);
+  border: 1px solid rgba(232, 182, 76, 0.22);
+  border-radius: 10px;
+}
+
+.mode-disclaimer svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #e8b64c;
 }
 
 .mode-icon {
