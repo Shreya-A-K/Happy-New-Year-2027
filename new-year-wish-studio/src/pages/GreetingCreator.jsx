@@ -39,34 +39,38 @@ function GreetingCreator() {
 
     
     const downloadGreeting = async () => {
-    const card = document.getElementById("greeting-card");
-    const selectedFormat = formats[format];
+        const card = document.getElementById("greeting-card");
+        const selectedFormat = formats[format];
 
-    try {
-        const dataUrl = await toPng(card, {
-        pixelRatio: 1,
-        cacheBust: true,
-        backgroundColor: "#080d1b",
-        canvasWidth: selectedFormat.width,
-        canvasHeight: selectedFormat.height,
-        style: {
-            width: "460px",
-            height: `${selectedFormat.previewHeight}px`,
-            maxWidth: "none",
-            aspectRatio: "auto",
-            boxSizing: "border-box",
-            flexShrink: "0",
-        },
-        });
+        try {
+            const dataUrl = await toPng(card, {
+            cacheBust: true,
+            pixelRatio: 1,
+            backgroundColor: "#080d1b",
+            width: 460,
+            height: selectedFormat.previewHeight,
+            canvasWidth: selectedFormat.width,
+            canvasHeight: selectedFormat.height,
+            style: {
+                width: "460px",
+                height: `${selectedFormat.previewHeight}px`,
+                maxWidth: "none",
+                margin: "0",
+                padding: format === "square" ? "24px" : format === "status" ? "45px" : "35px",
+                aspectRatio: "auto",
+                boxSizing: "border-box",
+                flexShrink: "0",
+            },
+            });
 
-        const link = document.createElement("a");
-        link.download = `new-year-greeting-${format}.png`;
-        link.href = dataUrl;
-        link.click();
-    } catch (error) {
-        console.error("Greeting download failed:", error);
-        alert("Unable to download greeting.");
-    }
+            const link = document.createElement("a");
+            link.download = `new-year-greeting-${format}.png`;
+            link.href = dataUrl;
+            link.click();
+        } catch (error) {
+            console.error("Greeting download failed:", error);
+            alert("Unable to download greeting.");
+        }
     };
 
 
@@ -188,14 +192,14 @@ function GreetingCreator() {
         <section className="preview-section">
           <h2>Live Preview</h2>
 
-          <div
+            <div
             id="greeting-card"
             className={`greeting-card ${template} font-${font} ${format}`}
             style={{
-                height: `${formats[format].previewHeight}px`,
                 aspectRatio: `${formats[format].width} / ${formats[format].height}`,
             }}
-          >
+            >
+          
             <Heart size={30} />
             <p className="greeting-eyebrow">A NEW BEGINNING</p>
             <h2>Happy New Year</h2>
