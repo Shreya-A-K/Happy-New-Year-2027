@@ -448,3 +448,63 @@ footer {
 .greeting-card.font-serif {
   font-family: Georgia, serif;
 }
+
+
+.format-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.format-options button {
+  flex: 1;
+  min-width: 110px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border: 1px solid #d6b56d;
+  border-radius: 8px;
+  background: transparent;
+  color: #d6b56d;
+  cursor: pointer;
+  font: inherit;
+}
+
+.format-options button.selected {
+  background: #d6b56d;
+  color: #080d1b;
+}
+
+.format-options button span {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+/* Adapt content spacing to different formats */
+
+.greeting-card.status {
+  gap: 20px;
+  padding: 45px;
+}
+
+.greeting-card.portrait {
+  gap: 15px;
+}
+
+.greeting-card.square {
+  gap: 8px;
+  padding: 24px;
+}
+
+.greeting-card.square h2 {
+  font-size: 30px;
+}
+
+.greeting-card.square .greeting-year {
+  font-size: 36px;
+}
+
+.greeting-card.square .greeting-message {
+  font-size: 13px;
+}

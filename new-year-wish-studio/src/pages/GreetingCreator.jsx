@@ -13,35 +13,62 @@ function GreetingCreator() {
   );
   const [template, setTemplate] = useState("gold");
   const [font, setFont] = useState("playfair");
+  const [format, setFormat] = useState("portrait");
+
+    const formats = {
+    status: {
+        name: "WhatsApp Status",
+        width: 1080,
+        height: 1920,
+        previewHeight: 817.78,
+    },
+    portrait: {
+        name: "Instagram Portrait",
+        width: 1080,
+        height: 1350,
+        previewHeight: 575,
+    },
+    square: {
+        name: "Square Post",
+        width: 1080,
+        height: 1080,
+        previewHeight: 460,
+    },
+    };
 
 
+    
     const downloadGreeting = async () => {
     const card = document.getElementById("greeting-card");
+    const selectedFormat = formats[format];
 
     try {
         const dataUrl = await toPng(card, {
-        pixelRatio: 2,
+        pixelRatio: 1,
         cacheBust: true,
         backgroundColor: "#080d1b",
+        canvasWidth: selectedFormat.width,
+        canvasHeight: selectedFormat.height,
         style: {
             width: "460px",
-            height: "575px",
+            height: `${selectedFormat.previewHeight}px`,
             maxWidth: "none",
             aspectRatio: "auto",
-            flexShrink: "0",
             boxSizing: "border-box",
+            flexShrink: "0",
         },
         });
 
         const link = document.createElement("a");
-        link.download = "new-year-greeting-2027.png";
+        link.download = `new-year-greeting-${format}.png`;
         link.href = dataUrl;
         link.click();
     } catch (error) {
-        console.error(error);
+        console.error("Greeting download failed:", error);
         alert("Unable to download greeting.");
     }
     };
+
 
 
   return (
@@ -123,6 +150,35 @@ function GreetingCreator() {
         </button>
         </div>
 
+        <label>Choose Output Format</label>
+
+        <div className="format-options">
+        <button
+            className={format === "status" ? "selected" : ""}
+            onClick={() => setFormat("status")}
+        >
+            Story / Status
+            <span>9:16</span>
+        </button>
+
+        <button
+            className={format === "portrait" ? "selected" : ""}
+            onClick={() => setFormat("portrait")}
+        >
+            Portrait
+            <span>4:5</span>
+        </button>
+
+        <button
+            className={format === "square" ? "selected" : ""}
+            onClick={() => setFormat("square")}
+        >
+            Square
+            <span>1:1</span>
+        </button>
+        </div>
+
+
 
           <button className="download-button" onClick={downloadGreeting}>
             <Download size={18} /> Download Greeting
@@ -134,7 +190,11 @@ function GreetingCreator() {
 
           <div
             id="greeting-card"
-            className={`greeting-card ${template} font-${font}`}
+            className={`greeting-card ${template} font-${font} ${format}`}
+            style={{
+                height: `${formats[format].previewHeight}px`,
+                aspectRatio: `${formats[format].width} / ${formats[format].height}`,
+            }}
           >
             <Heart size={30} />
             <p className="greeting-eyebrow">A NEW BEGINNING</p>
