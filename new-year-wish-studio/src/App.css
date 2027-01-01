@@ -347,6 +347,7 @@ footer {
   color: #d6b56d;
   cursor: pointer;
   font: inherit;
+  text-decoration: none;
 }
 
 .template-options button.selected,
@@ -807,6 +808,10 @@ footer {
 
 .generated-result {
   margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
 }
 
 .generated-result img {
@@ -814,11 +819,41 @@ footer {
   width: 100%;
   height: auto;
   border-radius: 12px;
-  margin: 12px 0;
 }
 
 .generated-result a {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 22px;
+  background: #d6b56d;
+  color: #080d1b;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.generated-result a:hover {
+  background: #e8c982;
+  transform: translateY(-2px);
+}
+
+.generated-result .ai-preview-frame {
+  width: 100%;
+}
+
+.download-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 24px;
+  background: #d6b56d;
+  color: #080d1b;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 700;
 }

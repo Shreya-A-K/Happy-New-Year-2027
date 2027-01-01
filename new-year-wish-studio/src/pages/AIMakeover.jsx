@@ -369,22 +369,25 @@ function AIMakeover({ initialMode = "photo" }) {
           )}
 
           {generatedImage && (
-            <div className={`generated-result ai-preview-frame ${format}`}>
-              <img
-                src={generatedImage}
-                alt="Generated New Year makeover"
-                className="uploaded-preview"
-              />
+            <div className="generated-result">
+                <div className={`ai-preview-frame ${format}`}>
+                <img
+                    src={generatedImage}
+                    alt="Generated New Year makeover"
+                    className="uploaded-preview"
+                />
+                </div>
 
-              <a
+                <a
                 href={generatedImage}
                 download="new-year-makeover.jpg"
-              >
-                <Download size={16} />
+                className="download-btn"
+                >
+                <Download size={18} />
                 Download Image
-              </a>
+                </a>
             </div>
-          )}
+            )}
 
           {deviceCapability.checking ? (
             <div className="ai-device-status">
