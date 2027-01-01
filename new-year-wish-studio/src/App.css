@@ -1,15 +1,58 @@
 
-.app {
-  min-height: 100vh;
-  overflow: hidden;
+/* =========================================
+   GLOBAL STYLES
+========================================= */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
+html {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  width: 100%;
+  min-width: 320px;
+  min-height: 100vh;
+  overflow-x: clip;
+  background: #080d1b;
+  color: #ffffff;
+  font-family: "DM Sans", sans-serif;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+}
+
+.app {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+img {
+  max-width: 100%;
+}
+
+/* =========================================
+   NAVBAR
+========================================= */
+
 .navbar {
-  height: 76px;
+  width: 100%;
+  min-height: 76px;
   padding: 0 9%;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 20px;
   border-bottom: 1px solid #ffffff12;
 }
 
@@ -20,10 +63,12 @@
   color: #e6bd72;
   font-size: 21px;
   font-weight: 700;
+  flex-shrink: 0;
 }
 
 .nav-links {
   display: flex;
+  align-items: center;
   gap: 32px;
 }
 
@@ -32,6 +77,10 @@
   text-decoration: none;
   font-size: 14px;
 }
+
+/* =========================================
+   HOME PAGE - HERO
+========================================= */
 
 .hero {
   min-height: 570px;
@@ -52,8 +101,8 @@
 }
 
 .hero h1 {
-  font-family: 'Playfair Display', serif;
-  font-size: clamp(48px, 7vw, 82px);
+  font-family: "Playfair Display", serif;
+  font-size: clamp(36px, 7vw, 82px);
   line-height: 1.15;
   margin: 28px 0 20px;
 }
@@ -72,6 +121,7 @@
 .primary-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
   margin-top: 35px;
   padding: 15px 26px;
@@ -87,6 +137,10 @@
   transform: translateY(-3px);
 }
 
+/* =========================================
+   HOME PAGE - CREATE SECTION
+========================================= */
+
 .create-section {
   padding: 80px 9%;
   background: #0c1220;
@@ -99,7 +153,7 @@
 
 .section-heading h2,
 .about-section h2 {
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: clamp(28px, 4vw, 42px);
   margin: 17px 0 12px;
 }
@@ -112,13 +166,14 @@
 
 .mode-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 25px;
   max-width: 1000px;
   margin: auto;
 }
 
 .mode-card {
+  min-width: 0;
   border: 1px solid #d6b06c35;
   background: linear-gradient(145deg, #151e30, #101726);
   border-radius: 12px;
@@ -169,7 +224,7 @@
 }
 
 .mode-card h3 {
-  font-family: 'Playfair Display', serif;
+  font-family: "Playfair Display", serif;
   font-size: 27px;
   margin: 14px 0;
 }
@@ -195,11 +250,22 @@
   color: #101726;
 }
 
+.create-button {
+  display: inline-block;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* =========================================
+   ABOUT AND FOOTER
+========================================= */
+
 .about-section {
-  padding: 85px 20px;
-  text-align: center;
+  width: 100%;
   max-width: 700px;
   margin: auto;
+  padding: 85px 20px;
+  text-align: center;
 }
 
 .about-section > svg {
@@ -207,6 +273,7 @@
 }
 
 footer {
+  width: 100%;
   border-top: 1px solid #ffffff12;
   padding: 28px 9%;
   display: flex;
@@ -216,37 +283,12 @@ footer {
   font-size: 12px;
 }
 
-@media (max-width: 700px) {
-  .navbar {
-    padding: 0 5%;
-  }
-
-  .nav-links {
-    gap: 14px;
-  }
-
-  .nav-links a {
-    font-size: 12px;
-  }
-
-  .hero {
-    padding-top: 100px;
-  }
-
-  .mode-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .mode-card {
-    padding: 28px;
-  }
-
-  footer {
-    flex-wrap: wrap;
-  }
-}
+/* =========================================
+   GENERATOR PAGE COMMON
+========================================= */
 
 .generator-page {
+  width: 100%;
   min-height: 100vh;
   padding: 40px 8%;
   background: #080d1b;
@@ -263,6 +305,7 @@ footer {
 }
 
 .generator-content {
+  width: 100%;
   max-width: 700px;
   margin: 50px auto;
   text-align: center;
@@ -287,17 +330,15 @@ footer {
   background: rgba(255, 255, 255, 0.03);
 }
 
-.create-button {
-  display: inline-block;
-  text-decoration: none;
-  cursor: pointer;
-}
-
+/* =========================================
+   GREETING CREATOR
+========================================= */
 
 .greeting-layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 60px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px;
+  width: 100%;
   max-width: 1200px;
   margin: 30px auto;
   align-items: start;
@@ -307,6 +348,8 @@ footer {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
+  width: 100%;
 }
 
 .greeting-editor h1 {
@@ -323,6 +366,8 @@ footer {
 .greeting-editor input,
 .greeting-editor textarea {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 13px;
   border: 1px solid #444b5c;
   border-radius: 8px;
@@ -365,6 +410,11 @@ footer {
   font-weight: 700;
 }
 
+.preview-section {
+  min-width: 0;
+  width: 100%;
+}
+
 .preview-section h2 {
   margin-bottom: 20px;
 }
@@ -374,20 +424,17 @@ footer {
   max-width: 460px;
   height: auto;
   aspect-ratio: 4 / 5;
-  box-sizing: border-box;
-  flex-shrink: 0;
-
   padding: 35px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
-
   border: 5px double rgba(255, 255, 255, 0.5);
   border-radius: 12px;
   gap: 15px;
   overflow-wrap: anywhere;
+  flex-shrink: 0;
 }
 
 .greeting-card.gold {
@@ -403,6 +450,16 @@ footer {
 .greeting-card.rose {
   background: linear-gradient(145deg, #421d35, #a64c70);
   color: #ffe0ec;
+}
+
+.greeting-card.emerald {
+  background: linear-gradient(145deg, #092b25, #26745c);
+  color: #d9ffe9;
+}
+
+.greeting-card.lavender {
+  background: linear-gradient(145deg, #271c45, #8064ad);
+  color: #f1e6ff;
 }
 
 .greeting-eyebrow {
@@ -444,26 +501,8 @@ footer {
   letter-spacing: 8px;
 }
 
-@media (max-width: 800px) {
-  .greeting-layout {
-    grid-template-columns: 1fr;
-    gap: 40px;
-  }
+/* Greeting fonts */
 
-  .greeting-card {
-    max-width: 400px;
-  }
-}
-
-.greeting-card.emerald {
-  background: linear-gradient(145deg, #092b25, #26745c);
-  color: #d9ffe9;
-}
-
-.greeting-card.lavender {
-  background: linear-gradient(145deg, #271c45, #8064ad);
-  color: #f1e6ff;
-}
 .greeting-card.font-playfair {
   font-family: "Playfair Display", serif;
 }
@@ -476,6 +515,7 @@ footer {
   font-family: Georgia, serif;
 }
 
+/* Greeting formats */
 
 .format-options {
   display: flex;
@@ -505,10 +545,7 @@ footer {
 
 .format-options button span {
   font-size: 12px;
-  opacity: 0.8;
 }
-
-/* Adapt content spacing to different formats */
 
 .greeting-card.status {
   gap: 20px;
@@ -536,10 +573,15 @@ footer {
   font-size: 13px;
 }
 
+/* =========================================
+   AI MAKEOVER
+========================================= */
+
 .ai-header {
+  width: 100%;
+  max-width: 650px;
   text-align: center;
   margin: 30px auto 55px;
-  max-width: 650px;
   color: #d6b56d;
 }
 
@@ -557,11 +599,18 @@ footer {
 
 .ai-layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 55px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 40px;
+  width: 100%;
   max-width: 1200px;
   margin: auto;
   align-items: start;
+}
+
+.ai-controls,
+.ai-preview-section {
+  min-width: 0;
+  width: 100%;
 }
 
 .ai-controls h2,
@@ -570,7 +619,10 @@ footer {
   margin-bottom: 20px;
 }
 
+/* Upload */
+
 .upload-box {
+  width: 100%;
   min-height: 180px;
   border: 2px dashed #a88b55;
   border-radius: 14px;
@@ -602,14 +654,23 @@ footer {
   border-radius: 8px;
   color: #d6b56d;
   overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.selected-photo span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .selected-photo button {
+  flex-shrink: 0;
   background: transparent;
   border: none;
   color: white;
   cursor: pointer;
 }
+
+/* AI options */
 
 .ai-section {
   margin-top: 35px;
@@ -617,12 +678,13 @@ footer {
 
 .ai-style-options {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
 .ai-style-options button,
 .ai-format-options button {
+  min-width: 0;
   padding: 15px 12px;
   border: 1px solid #41495b;
   border-radius: 10px;
@@ -662,6 +724,8 @@ footer {
   font-size: 12px;
 }
 
+/* Generate button */
+
 .ai-generate-button {
   width: 100%;
   padding: 16px;
@@ -676,12 +740,15 @@ footer {
   color: #080d1b;
   font: inherit;
   font-weight: 700;
+  cursor: pointer;
 }
 
 .ai-generate-button:disabled {
   opacity: 0.65;
   cursor: not-allowed;
 }
+
+/* Notes and errors */
 
 .ai-note,
 .ai-error {
@@ -697,6 +764,8 @@ footer {
 .ai-error {
   color: #ff8585;
 }
+
+/* AI preview */
 
 .ai-preview-frame {
   width: 100%;
@@ -732,6 +801,14 @@ footer {
   object-fit: cover;
 }
 
+.uploaded-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+}
+
 .empty-preview {
   width: 100%;
   height: 100%;
@@ -760,15 +837,8 @@ footer {
   color: white;
 }
 
-@media (max-width: 800px) {
-  .ai-layout {
-    grid-template-columns: 1fr;
-  }
+/* Device compatibility */
 
-  .ai-header h1 {
-    font-size: 32px;
-  }
-}
 .ai-device-status {
   padding: 14px;
   margin: 16px 0;
@@ -792,21 +862,10 @@ footer {
   border-color: rgba(230, 175, 75, 0.5);
 }
 
-.uploaded-preview {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  border-radius: inherit;
-}
-.uploaded-preview {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
+/* Generated image and download */
 
 .generated-result {
+  width: 100%;
   margin-top: 24px;
   display: flex;
   flex-direction: column;
@@ -814,37 +873,18 @@ footer {
   gap: 18px;
 }
 
-.generated-result img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: 12px;
-}
-
-.generated-result a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 13px 22px;
-  background: #d6b56d;
-  color: #080d1b;
-  border-radius: 8px;
-  text-decoration: none;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 0.2s, background 0.2s;
-}
-
-.generated-result a:hover {
-  background: #e8c982;
-  transform: translateY(-2px);
-}
-
 .generated-result .ai-preview-frame {
   width: 100%;
 }
 
+.generated-result img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+}
+
+.generated-result a,
 .download-btn {
   display: inline-flex;
   align-items: center;
@@ -856,4 +896,279 @@ footer {
   border-radius: 8px;
   text-decoration: none;
   font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
+}
+
+.generated-result a:hover,
+.download-btn:hover {
+  background: #e8c982;
+  transform: translateY(-2px);
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 900px) {
+  .navbar {
+    padding: 0 5%;
+  }
+
+  .create-section {
+    padding: 65px 5%;
+  }
+
+  .ai-layout,
+  .greeting-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+
+  .ai-controls,
+  .ai-preview-section,
+  .greeting-editor,
+  .preview-section {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .ai-preview-frame,
+  .greeting-card {
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .greeting-card {
+    max-width: 460px;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 600px) {
+  /* Navbar */
+
+  .navbar {
+    height: auto;
+    min-height: 65px;
+    padding: 15px 5%;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .logo {
+    font-size: 18px;
+  }
+
+  .nav-links {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .nav-links a {
+    font-size: 12px;
+  }
+
+  /* Hero */
+
+  .hero {
+    min-height: auto;
+    padding: 65px 18px;
+  }
+
+  .hero h1 {
+    font-size: clamp(34px, 9vw, 48px);
+  }
+
+  /* Home cards */
+
+  .create-section {
+    padding: 50px 18px;
+  }
+
+  .mode-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mode-card {
+    padding: 24px;
+  }
+
+  .mode-card h3 {
+    font-size: 24px;
+  }
+
+  /* Footer */
+
+  footer {
+    padding: 25px 18px;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  /* Generator */
+
+  .generator-page {
+    padding: 22px 16px;
+  }
+
+  .back-link {
+    margin-bottom: 30px;
+  }
+
+  .generator-content {
+    margin: 30px auto;
+  }
+
+  .generator-content h1,
+  .greeting-editor h1 {
+    font-size: clamp(27px, 7vw, 36px);
+  }
+
+  /* AI header */
+
+  .ai-header {
+    margin: 20px auto 35px;
+    padding: 0 5px;
+  }
+
+  .ai-header h1 {
+    font-size: clamp(27px, 7vw, 36px);
+  }
+
+  /* Layouts */
+
+  .ai-layout,
+  .greeting-layout {
+    width: 100%;
+    gap: 35px;
+  }
+
+  /* AI options */
+
+  .ai-style-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ai-style-options button {
+    font-size: 13px;
+    padding: 13px 9px;
+  }
+
+  .ai-format-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .ai-format-options button {
+    min-width: 0;
+    padding: 12px 5px;
+    font-size: 12px;
+  }
+
+  /* AI preview */
+
+  .ai-preview-frame {
+    max-width: min(100%, 360px);
+  }
+
+  /* Greeting card */
+
+  .greeting-card {
+    max-width: 100%;
+    padding: 20px;
+  }
+
+  .greeting-card.status {
+    padding: 25px;
+  }
+
+  .greeting-card.square {
+    padding: 18px;
+  }
+
+  .greeting-card h2 {
+    font-size: clamp(24px, 7vw, 34px);
+  }
+
+  .greeting-year {
+    font-size: 34px;
+    letter-spacing: 5px;
+  }
+
+  .greeting-card.square h2 {
+    font-size: 26px;
+  }
+
+  .greeting-card.square .greeting-year {
+    font-size: 30px;
+  }
+
+  /* Inputs and buttons */
+
+  .greeting-editor input,
+  .greeting-editor textarea {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .template-options button,
+  .format-options button {
+    min-width: 0;
+  }
+
+  .ai-generate-button,
+  .download-btn,
+  .download-button {
+    min-height: 46px;
+  }
+
+  .download-btn,
+  .download-button {
+    max-width: 100%;
+  }
+
+  .coming-soon {
+    padding: 25px 18px;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+  .ai-style-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ai-format-options {
+    gap: 5px;
+  }
+
+  .ai-format-options button {
+    font-size: 11px;
+  }
+
+  .mode-card {
+    padding: 20px;
+  }
+
+  .greeting-card {
+    padding: 15px;
+  }
+
+  .greeting-card.status {
+    padding: 18px;
+  }
+
+  .greeting-year {
+    font-size: 30px;
+  }
 }
