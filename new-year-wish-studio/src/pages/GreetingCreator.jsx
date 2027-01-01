@@ -47,16 +47,23 @@ function GreetingCreator() {
             cacheBust: true,
             pixelRatio: 1,
             backgroundColor: "#080d1b",
-            width: 460,
-            height: selectedFormat.previewHeight,
-            canvasWidth: selectedFormat.width,
-            canvasHeight: selectedFormat.height,
+
+            width: selectedFormat.width,
+            height: selectedFormat.height,
+
             style: {
-                width: "460px",
-                height: `${selectedFormat.previewHeight}px`,
+                width: `${selectedFormat.width}px`,
+                height: `${selectedFormat.height}px`,
                 maxWidth: "none",
+                minWidth: `${selectedFormat.width}px`,
+                minHeight: `${selectedFormat.height}px`,
                 margin: "0",
-                padding: format === "square" ? "24px" : format === "status" ? "45px" : "35px",
+                padding:
+                format === "square"
+                    ? "56px"
+                    : format === "status"
+                    ? "90px"
+                    : "70px",
                 aspectRatio: "auto",
                 boxSizing: "border-box",
                 flexShrink: "0",
