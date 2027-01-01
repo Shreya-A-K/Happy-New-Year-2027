@@ -14,24 +14,35 @@ function GreetingCreator() {
   const [template, setTemplate] = useState("gold");
   const [font, setFont] = useState("playfair");
 
-  const downloadGreeting = async () => {
+
+    const downloadGreeting = async () => {
     const card = document.getElementById("greeting-card");
 
     try {
-      const dataUrl = await toPng(card, {
+        const dataUrl = await toPng(card, {
         pixelRatio: 2,
         cacheBust: true,
-      });
+        backgroundColor: "#080d1b",
+        style: {
+            width: "460px",
+            height: "575px",
+            maxWidth: "none",
+            aspectRatio: "auto",
+            flexShrink: "0",
+            boxSizing: "border-box",
+        },
+        });
 
-      const link = document.createElement("a");
-      link.download = "new-year-greeting.png";
-      link.href = dataUrl;
-      link.click();
+        const link = document.createElement("a");
+        link.download = "new-year-greeting-2027.png";
+        link.href = dataUrl;
+        link.click();
     } catch (error) {
-      console.error("Greeting download failed:", error);
-      alert("Unable to download greeting. Please try again.");
+        console.error(error);
+        alert("Unable to download greeting.");
     }
-  };
+    };
+
 
   return (
     <div className="generator-page">
