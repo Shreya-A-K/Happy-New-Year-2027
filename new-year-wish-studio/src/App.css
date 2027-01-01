@@ -691,6 +691,14 @@ footer {
   aspect-ratio: 1 / 1;
 }
 
+.ai-preview-frame .uploaded-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+}
+
 .ai-preview-frame img {
   width: 100%;
   height: 100%;
@@ -733,4 +741,58 @@ footer {
   .ai-header h1 {
     font-size: 32px;
   }
+}
+.ai-device-status {
+  padding: 14px;
+  margin: 16px 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-size: 14px;
+}
+
+.ai-device-status p {
+  margin: 6px 0 0;
+  opacity: 0.8;
+  line-height: 1.5;
+}
+
+.ai-device-supported {
+  border-color: rgba(70, 190, 130, 0.5);
+}
+
+.ai-device-fallback {
+  border-color: rgba(230, 175, 75, 0.5);
+}
+
+.uploaded-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: inherit;
+}
+.uploaded-preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.generated-result {
+  margin-top: 24px;
+}
+
+.generated-result img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+
+.generated-result a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
 }

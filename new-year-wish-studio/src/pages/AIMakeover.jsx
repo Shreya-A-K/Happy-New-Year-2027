@@ -21,18 +21,32 @@ function AIMakeover() {
   const [generatedImage, setGeneratedImage] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState("");
+  const [deviceCapability, setDeviceCapability] = useState({
+    checking: true,
+    supported: false,
+    reason: "",
+    });
 
-  useEffect(() => {
-    if (!photo) {
-      setPreview("");
-      return;
-    }
+    useEffect(() => {
+    let active = true;
 
-    const imageUrl = URL.createObjectURL(photo);
-    setPreview(imageUrl);
+    const detectDevice = async () => {
+        const result = await checkDeviceCapability();
 
-    return () => URL.revokeObjectURL(imageUrl);
-  }, [photo]);
+        if (active) {
+        setDeviceCapability({
+            checking: false,
+            ...result,
+        });
+        }
+    };
+
+    detectDevice();
+
+    return () => {
+        active = false;
+    };
+    }, []);
 
   const handleUpload = (event) => {
     const file = event.target.files?.[0];
@@ -80,8 +94,9 @@ function AIMakeover() {
 
   const removePhoto = () => {
     setPhoto(null);
+    setGeneratedImage(null);
     setError("");
-  };
+    };
 
   const styles = [
   { id: "golden", name: "Golden Celebration", emoji: "✨" },
@@ -195,35 +210,40 @@ function AIMakeover() {
         </section>
 
         <section className="ai-preview-section">
-          <h2>Live Preview</h2>
-
-          <div className={`ai-preview-frame ${format}`}>
-            {preview ? (
-              <img src={preview} alt="Your uploaded portrait preview" />
-            ) : (
-              <div className="empty-preview">
-                <ImagePlus size={48} />
-                <p>Your portrait will appear here</p>
-              </div>
-            )}
+            <h2>Live Preview</h2>
 
             {generatedImage && (
-            <div className="generated-result">
-                <h3>Your New Year Makeover</h3>
-                <img src={generatedImage} alt="Generated New Year makeover" />
+            <div className={`generated-result ai-preview-frame ${format}`}>
+                <img
+                src={generatedImage}
+                alt="Generated makeover"
+                className="uploaded-preview"
+                />
 
-                <a
-                href={generatedImage}
-                download="new-year-makeover.jpg"
-                >
+                <a href={generatedImage} download="new-year-makeover.jpg">
+                <Download size={16} />
                 Download Image
                 </a>
             </div>
             )}
 
-            {error && <p className="error-message">{error}</p>}
-          </div>
-        </section>
+             {deviceCapability.checking ? (
+                <div className="ai-device-status">
+                Checking device compatibility...
+                </div>
+            ) : deviceCapability.supported ? (
+                <div className="ai-device-status ai-device-supported">
+                <strong>On-device GPU available</strong>
+                <p>WebGPU is available in this browser.</p>
+                </div>
+            ) : (
+                <div className="ai-device-status ai-device-fallback">
+                <strong>Creative makeover mode available</strong>
+                <p>{deviceCapability.reason}</p>
+                <p>Your photo can still be enhanced locally.</p>
+                </div>
+            )}
+            </section>
       </div>
     </div>
   );

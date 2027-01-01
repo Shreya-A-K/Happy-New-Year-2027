@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@imgly/background-removal": "^1.7.0",
+    "@mediapipe/tasks-vision": "^1.5.0",
     "html-to-image": "^2.3.105",
     "lucide-react": "^1.98.0",
     "react": "^19.3.1",
