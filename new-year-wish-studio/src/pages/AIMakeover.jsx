@@ -6,7 +6,6 @@ import { checkDeviceCapability } from "../services/deviceCapability";
 import {
   ArrowLeft,
   Upload,
-  ImagePlus,
   X,
   Sparkles,
   Download,
@@ -15,38 +14,73 @@ import "../App.css";
 
 function AIMakeover() {
   const [photo, setPhoto] = useState(null);
-  const [preview, setPreview] = useState("");
   const [style, setStyle] = useState("golden");
   const [format, setFormat] = useState("portrait");
   const [generatedImage, setGeneratedImage] = useState(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState("");
+
   const [deviceCapability, setDeviceCapability] = useState({
     checking: true,
     supported: false,
     reason: "",
-    });
+  });
 
-    useEffect(() => {
+  // Detect device capability
+  useEffect(() => {
     let active = true;
 
     const detectDevice = async () => {
+      try {
         const result = await checkDeviceCapability();
 
         if (active) {
-        setDeviceCapability({
+          setDeviceCapability({
             checking: false,
             ...result,
-        });
+          });
         }
+      } catch {
+        if (active) {
+          setDeviceCapability({
+            checking: false,
+            supported: false,
+            reason: "Unable to check device compatibility.",
+          });
+        }
+      }
     };
 
     detectDevice();
 
     return () => {
-        active = false;
+      active = false;
     };
-    }, []);
+  }, []);
+
+  // Release generated image URL when component unmounts
+  useEffect(() => {
+    return () => {
+      if (generatedImage) {
+        URL.revokeObjectURL(generatedImage);
+      }
+    };
+  }, [generatedImage]);
+
+  // Release uploaded image URL when component unmounts
+  const preview = photo ? URL.createObjectURL(photo) : "";
+
+  useEffect(() => {
+    return () => {
+      if (preview) {
+        URL.revokeObjectURL(preview);
+      }
+    };
+  }, [preview]);
+
+  const clearGeneratedImage = () => {
+    setGeneratedImage(null);
+  };
 
   const handleUpload = (event) => {
     const file = event.target.files?.[0];
@@ -55,55 +89,67 @@ function AIMakeover() {
 
     setError("");
 
-    if (!file.type.startsWith("image/")) {
-      setError("Please select a valid image.");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Please select a JPG, PNG or WebP image.");
+      event.target.value = "";
       return;
     }
 
     if (file.size > 10 * 1024 * 1024) {
       setError("Please choose an image smaller than 10 MB.");
+      event.target.value = "";
       return;
     }
 
     setPhoto(file);
-    setGeneratedImage(null);
+    clearGeneratedImage();
   };
+
   const handleGenerate = async () => {
-  if (!photo) return;
+    if (!photo || isProcessing) return;
 
-  try {
-    setIsProcessing(true);
-    setError("");
-    setGeneratedImage(null);
+    try {
+      setIsProcessing(true);
+      setError("");
+      clearGeneratedImage();
 
-    console.log("Generate clicked!");
-    console.log("Selected photo:", photo.name);
-    console.log("Selected style:", style);
+      const result = await createMakeoverImage(
+        photo,
+        style,
+        format
+      );
 
-    const result = await createMakeoverImage(photo, style);
-
-    setGeneratedImage(result);
-    console.log("Makeover generated successfully!");
-  } catch (err) {
-    console.error("MAKEOVER ERROR:", err);
-    setError(err.message || "Unable to process this image.");
-  } finally {
-    setIsProcessing(false);
-  }
-};
+      setGeneratedImage(result);
+    } catch (err) {
+      console.error("MAKEOVER ERROR:", err);
+      setError(err.message || "Unable to process this image.");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
 
   const removePhoto = () => {
     setPhoto(null);
-    setGeneratedImage(null);
+    clearGeneratedImage();
     setError("");
-    };
+  };
 
   const styles = [
-  { id: "golden", name: "Golden Celebration", emoji: "✨" },
-  { id: "midnight", name: "Midnight Glam", emoji: "🌙" },
-  { id: "rose", name: "Rose Elegance", emoji: "🌹" },
-  { id: "emerald", name: "Emerald Celebration", emoji: "🎉" },
-];
+    { id: "golden", name: "Golden Celebration", emoji: "✨" },
+    { id: "midnight", name: "Midnight Glam", emoji: "🌙" },
+    { id: "rose", name: "Rose Elegance", emoji: "🌹" },
+    { id: "emerald", name: "Emerald Celebration", emoji: "🎉" },
+  ];
+
+  const changeStyle = (newStyle) => {
+    setStyle(newStyle);
+    clearGeneratedImage();
+  };
+
+  const changeFormat = (newFormat) => {
+    setFormat(newFormat);
+    clearGeneratedImage();
+  };
 
   return (
     <div className="generator-page">
@@ -129,10 +175,12 @@ function AIMakeover() {
             <Upload size={32} />
             <strong>Choose a photograph</strong>
             <span>JPG, PNG or WebP · Maximum 10 MB</span>
+
             <input
               type="file"
               accept="image/jpeg,image/png,image/webp"
               onChange={handleUpload}
+              disabled={isProcessing}
               hidden
             />
           </label>
@@ -142,7 +190,11 @@ function AIMakeover() {
           {photo && (
             <div className="selected-photo">
               <span>{photo.name}</span>
-              <button onClick={removePhoto} aria-label="Remove photo">
+              <button
+                onClick={removePhoto}
+                aria-label="Remove photo"
+                disabled={isProcessing}
+              >
                 <X size={18} />
               </button>
             </div>
@@ -156,7 +208,8 @@ function AIMakeover() {
                 <button
                   key={item.id}
                   className={style === item.id ? "selected" : ""}
-                  onClick={() => setStyle(item.id)}
+                  onClick={() => changeStyle(item.id)}
+                  disabled={isProcessing}
                 >
                   <span>{item.emoji}</span>
                   {item.name}
@@ -171,7 +224,8 @@ function AIMakeover() {
             <div className="ai-format-options">
               <button
                 className={format === "status" ? "selected" : ""}
-                onClick={() => setFormat("status")}
+                onClick={() => changeFormat("status")}
+                disabled={isProcessing}
               >
                 Story / Status
                 <span>9:16</span>
@@ -179,7 +233,8 @@ function AIMakeover() {
 
               <button
                 className={format === "portrait" ? "selected" : ""}
-                onClick={() => setFormat("portrait")}
+                onClick={() => changeFormat("portrait")}
+                disabled={isProcessing}
               >
                 Portrait
                 <span>4:5</span>
@@ -187,7 +242,8 @@ function AIMakeover() {
 
               <button
                 className={format === "square" ? "selected" : ""}
-                onClick={() => setFormat("square")}
+                onClick={() => changeFormat("square")}
+                disabled={isProcessing}
               >
                 Square
                 <span>1:1</span>
@@ -199,51 +255,66 @@ function AIMakeover() {
             className="ai-generate-button"
             onClick={handleGenerate}
             disabled={!photo || isProcessing}
-            >
-            {isProcessing ? "Creating makeover..." : "Generate makeover"}
+          >
+            {isProcessing
+              ? "Creating makeover..."
+              : "Generate makeover"}
           </button>
 
           <p className="ai-note">
-            Your selected photo is currently previewed locally.
-            AI processing has not been connected yet.
+            Processed entirely in your browser — your photo is never
+            uploaded anywhere.
           </p>
         </section>
 
         <section className="ai-preview-section">
-            <h2>Live Preview</h2>
+          <h2>Live Preview</h2>
 
-            {generatedImage && (
-            <div className={`generated-result ai-preview-frame ${format}`}>
-                <img
-                src={generatedImage}
-                alt="Generated makeover"
+          {photo && (
+            <div className="ai-preview-frame">
+              <img
+                src={preview}
+                alt="Uploaded portrait"
                 className="uploaded-preview"
-                />
+              />
+            </div>
+          )}
 
-                <a href={generatedImage} download="new-year-makeover.jpg">
+          {generatedImage && (
+            <div className={`generated-result ai-preview-frame ${format}`}>
+              <img
+                src={generatedImage}
+                alt="Generated New Year makeover"
+                className="uploaded-preview"
+              />
+
+              <a
+                href={generatedImage}
+                download="new-year-makeover.jpg"
+              >
                 <Download size={16} />
                 Download Image
-                </a>
+              </a>
             </div>
-            )}
+          )}
 
-             {deviceCapability.checking ? (
-                <div className="ai-device-status">
-                Checking device compatibility...
-                </div>
-            ) : deviceCapability.supported ? (
-                <div className="ai-device-status ai-device-supported">
-                <strong>On-device GPU available</strong>
-                <p>WebGPU is available in this browser.</p>
-                </div>
-            ) : (
-                <div className="ai-device-status ai-device-fallback">
-                <strong>Creative makeover mode available</strong>
-                <p>{deviceCapability.reason}</p>
-                <p>Your photo can still be enhanced locally.</p>
-                </div>
-            )}
-            </section>
+          {deviceCapability.checking ? (
+            <div className="ai-device-status">
+              Checking device compatibility...
+            </div>
+          ) : deviceCapability.supported ? (
+            <div className="ai-device-status ai-device-supported">
+              <strong>On-device GPU available</strong>
+              <p>WebGPU is available in this browser.</p>
+            </div>
+          ) : (
+            <div className="ai-device-status ai-device-fallback">
+              <strong>Creative makeover mode available</strong>
+              <p>{deviceCapability.reason}</p>
+              <p>Your photo can still be enhanced locally.</p>
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );
