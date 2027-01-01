@@ -724,6 +724,57 @@ footer {
   font-size: 12px;
 }
 
+/* Custom Wish Input */
+
+.ai-custom-wish {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 12px;
+  padding: 13px 16px;
+  border: 1px solid rgba(214, 181, 109, 0.55);
+  border-radius: 10px;
+  background: #111a2c;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ai-custom-wish:focus-within {
+  border-color: #e5bd78;
+  box-shadow: 0 0 0 2px rgba(214, 181, 109, 0.18);
+}
+
+.ai-custom-wish input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #ffffff;
+  font: inherit;
+  font-size: 15px;
+  caret-color: #f3d28c;
+}
+
+.ai-custom-wish input::placeholder {
+  color: rgba(174, 180, 195, 0.55);
+}
+
+.ai-custom-wish input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ai-custom-wish span {
+  flex-shrink: 0;
+  color: rgba(214, 181, 109, 0.75);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
 /* Generate button */
 
 .ai-generate-button {
