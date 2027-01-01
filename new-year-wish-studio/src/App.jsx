@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { Analytics } from "@vercel/analytics/react";
 
 import Home from "./pages/Home";
 import AIMakeover from "./pages/AIMakeover";
@@ -27,6 +28,7 @@ function App() {
         />
         <Route path="*" element={<Home />} />
       </Routes>
+      <Analytics/>
     </BrowserRouter>
   );
 }
